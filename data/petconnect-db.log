@@ -1,0 +1,7 @@
+/*C4*/SET SCHEMA PUBLIC
+DISCONNECT
+/*C5*/SET SCHEMA PUBLIC
+INSERT INTO MASCOTAS VALUES(1,'Blanco trapeador',12,'Perro','Casado','2025-12-10 20:04:47.914000','2025-12-10 20:04:47.914000',NULL,'Lula','Bien portado','Todas las vacunas','Caniche','Mediano','Lumbisi',NULL)
+COMMIT
+INSERT INTO ADOPTANTES VALUES(1,'Quito','170607','Biloxi','matias@mail.com',TRUE,'REGISTRADO','Si','2025-12-10 20:07:15.171000','2025-12-18 00:00:00.000000','Me siento solito','Matias Robayo','1753301330','Pichincha','0992584217','Departamento')
+COMMIT
