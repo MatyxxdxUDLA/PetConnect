@@ -1,5 +1,7 @@
 package com.petconnect.petconnect.modelo;
 
+import java.util.*;
+
 import javax.persistence.*;
 
 import org.openxava.annotations.*;
@@ -7,39 +9,40 @@ import org.openxava.annotations.*;
 import lombok.*;
 
 @Entity
-@Table(name = "historial_solicitudes")
 @Getter @Setter
+@Table(name = "historial_solicitudes")
 public class HistorialSolicitud {
     
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    int idRegistroHistorial;
+    @Id @GeneratedValue(strategy = GenerationType.AUTO)
+    @Hidden
+    private Integer idRegistroHistorial;
     
-    @ManyToOne
-    //@ColumnName("idSolicitud")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_solicitud", nullable = false)
     @Required
-    SolicitudAdopcion solicitud;
+    private SolicitudAdopcion solicitud;
     
-    @Column(length = 50)
+    @Column(length = 50, nullable = false)
     @Required
-    String estadoAnterior;
+    private String estadoAnterior;
     
-    @Column(length = 50)
+    @Column(length = 50, nullable = false)
     @Required
-    String estadoNuevo;
+    private String estadoNuevo;
     
     @Column(length = 200)
-    String descripcionCambio;
+    private String descripcionCambio;
     
-    @ManyToOne
-    //@ColumnName("idUsuarioResponsable")
-    Usuario usuarioResponsable;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_usuario_responsable")
+    @DescriptionsList(descriptionProperties = "nombreUsuario, email")
+    private Usuario usuarioResponsable;
     
     @Temporal(TemporalType.TIMESTAMP)
-    java.util.Date fechaCambio;
+    private Date fechaCambio;
     
     @PrePersist
     protected void onCreate() {
-        fechaCambio = new java.util.Date();
+        fechaCambio = new Date();
     }
 }

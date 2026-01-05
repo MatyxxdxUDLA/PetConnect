@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE xml>
+<xml>
+    <module name="Usuario">
+        <model name="Usuario"/>
+        <view name="simple">
+            <members>
+                nombreUsuario; email; rol;
+            </members>
+        </view>
+    </module>
+</xml>

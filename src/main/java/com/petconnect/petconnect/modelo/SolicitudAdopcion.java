@@ -6,65 +6,202 @@ import javax.persistence.*;
 
 import org.openxava.annotations.*;
 
+import com.petconnect.petconnect.util.*;
+
 import lombok.*;
 
 @Entity
-@Table(name = "solicitudes_adopcion")
 @Getter @Setter
+@Table(name = "solicitudes_adopcion")
+// SIN TEXT BLOCKS - usando @View simple
+@View(name = "detalle", members = 
+    "# Información General;" +
+    "idSolicitud [readOnly];" +
+    "adoptante;" +
+    "mascota;" +
+    "estado;" +
+    "# Información de la Solicitud;" +
+    "motivoSolicitud;" +
+    "motivoRechazo [readOnly];" +
+    "adminEvaluador;" +
+    "# Fechas [readOnly];" +
+    "fechaCreacion;" +
+    "fechaEnvio;" +
+    "fechaEvaluacion;" +
+    "fechaEntrega;" +
+    "# Historial y Seguimientos;" +
+    "historial;" +
+    "seguimientos"
+)
+@Tab(properties = "idSolicitud, adoptante.nombreCompleto, mascota.nombre, estado, fechaCreacion, fechaEvaluacion")
 public class SolicitudAdopcion {
     
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    int idSolicitud;
+    @Id @GeneratedValue(strategy = GenerationType.AUTO)
+    @ReadOnly
+    @DisplaySize(5)
+    private Integer idSolicitud;
     
-    @ManyToOne
-    //@ColumnName("idAdoptante")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_adoptante", nullable = false)
+    @DescriptionsList(descriptionProperties = "nombreCompleto, email")
     @Required
-    Adoptante adoptante;
+    private Adoptante adoptante;
     
-    @ManyToOne
-    //@ColumnName("idMascota")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_mascota", nullable = false)
+    @DescriptionsList(descriptionProperties = "nombre, especie, estado")
     @Required
-    Mascota mascota;
+    private Mascota mascota;
     
-    @Column(length = 50)
+    @Column(length = 50, nullable = false)
+    @Enumerated(EnumType.STRING)
     @Required
-    String estado; // BORRADOR, ENVIADA, EN_EVALUACION, APROBADA, RECHAZADA, RETIRADA
+    private EstadoSolicitud estado;
     
     @Column(length = 500)
-    String motivoSolicitud;
+    @Stereotype("MEMO")
+    private String motivoSolicitud;
     
     @Column(length = 500)
-    String motivoRechazo; // solo si es rechazada
+    @Stereotype("MEMO")
+    @ReadOnly
+    private String motivoRechazo;
     
-    @ManyToOne
-    //@ColumnName("idAdminEvaluador")
-    Usuario adminEvaluador; // quien evalu� la solicitud
-    
-    @Column(length = 50)
-    String responsableDecision; // nombre del responsable
-    
-    @Temporal(TemporalType.TIMESTAMP)
-    java.util.Date fechaCreacion;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_admin_evaluador")
+    @DescriptionsList(descriptionProperties = "nombreUsuario, email")
+    private Usuario adminEvaluador;
     
     @Temporal(TemporalType.TIMESTAMP)
-    java.util.Date fechaEnvio;
+    @ReadOnly
+    private Date fechaCreacion;
     
     @Temporal(TemporalType.TIMESTAMP)
-    java.util.Date fechaEvaluacion;
+    @ReadOnly
+    private Date fechaEnvio;
     
     @Temporal(TemporalType.TIMESTAMP)
-    java.util.Date fechaEntrega; // cuando se aprob�
+    @ReadOnly
+    private Date fechaEvaluacion;
     
-    @OneToMany(mappedBy = "solicitud", cascade = CascadeType.ALL)
-    Collection<HistorialSolicitud> historial;
+    @Temporal(TemporalType.TIMESTAMP)
+    @ReadOnly
+    private Date fechaEntrega;
     
-    @OneToMany(mappedBy = "solicitud", cascade = CascadeType.ALL)
-    Collection<SeguimientoPostAdopcion> seguimientos;
+    @OneToMany(mappedBy = "solicitud", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ListProperties("fechaCambio, estadoAnterior, estadoNuevo, descripcionCambio, usuarioResponsable.nombreUsuario")
+    @ReadOnly
+    private Collection<HistorialSolicitud> historial = new ArrayList<>();
+    
+    @OneToMany(mappedBy = "solicitud", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ListProperties("tipo, estado, fechaProgramada, voluntarioAsignado.nombreUsuario")
+    @ReadOnly
+    private Collection<SeguimientoPostAdopcion> seguimientos = new ArrayList<>();
+    
+    // ===== MÉTODOS DE NEGOCIO =====
+    
+    public void enviar() {
+        // Validar antes de cambiar estado
+        ValidadorAdopcion.validarYlanzarExcepcion(this.adoptante, this.mascota);
+        
+        if (EstadoSolicitud.BORRADOR.equals(this.estado)) {
+            this.estado = EstadoSolicitud.ENVIADA;
+            this.fechaEnvio = new Date();
+            this.mascota.reservar();
+        }
+    }
+    
+    /**
+     * Método para verificar elegibilidad sin lanzar excepción
+     */
+    public String verificarElegibilidad() {
+        return ValidadorAdopcion.validarYMensaje(this.adoptante, this.mascota);
+    }
+    
+    /**
+     * Método para ver si es elegible
+     */
+    public boolean esElegible() {
+        return ValidadorAdopcion.esElegible(this.adoptante, this.mascota);
+    }
+    
+    public void iniciarEvaluacion() {
+        if (EstadoSolicitud.ENVIADA.equals(this.estado)) {
+            this.estado = EstadoSolicitud.EN_EVALUACION;
+        }
+    }
+    
+    public void aprobar(Usuario administrador) {
+        if (!EstadoSolicitud.APROBADA.equals(this.estado)) {
+            this.estado = EstadoSolicitud.APROBADA;
+            this.adminEvaluador = administrador;
+            this.fechaEvaluacion = new Date();
+            this.fechaEntrega = new Date();
+            this.mascota.marcarAdoptada();
+        }
+    }
+    
+    public void rechazar(Usuario administrador, String motivo) {
+        if (!EstadoSolicitud.APROBADA.equals(this.estado)) {
+            this.estado = EstadoSolicitud.RECHAZADA;
+            this.adminEvaluador = administrador;
+            this.motivoRechazo = motivo;
+            this.fechaEvaluacion = new Date();
+            this.mascota.liberarReserva();
+        }
+    }
+    
+    public void retirar(String razonRetiro) {
+        if (!EstadoSolicitud.APROBADA.equals(this.estado)) {
+            this.estado = EstadoSolicitud.RETIRADA;
+            this.motivoRechazo = razonRetiro;
+            if (this.mascota.estaReservada()) {
+                this.mascota.liberarReserva();
+            }
+        }
+    }
+    
+    public boolean estaAprobada() {
+        return EstadoSolicitud.APROBADA.equals(this.estado);
+    }
+    
+    public boolean estaRechazada() {
+        return EstadoSolicitud.RECHAZADA.equals(this.estado);
+    }
+    
+    public boolean estaEnEstadoFinal() {
+        return EstadoSolicitud.APROBADA.equals(this.estado) || 
+               EstadoSolicitud.RECHAZADA.equals(this.estado) || 
+               EstadoSolicitud.RETIRADA.equals(this.estado);
+    }
+    
+    @Transient
+    @Stereotype("INTEGER")
+    @ReadOnly
+    public Long getDiasDesdeCreacion() {
+        if (fechaCreacion == null) return 0L;
+        long diferencia = System.currentTimeMillis() - fechaCreacion.getTime();
+        return diferencia / (1000 * 60 * 60 * 24);
+    }
+    
+    @Transient
+    @Stereotype("INTEGER")
+    @ReadOnly
+    public Long getDiasHastaDecision() {
+        if (fechaCreacion == null || fechaEvaluacion == null) return null;
+        long diferencia = fechaEvaluacion.getTime() - fechaCreacion.getTime();
+        return diferencia / (1000 * 60 * 60 * 24);
+    }
     
     @PrePersist
     protected void onCreate() {
-        fechaCreacion = new java.util.Date();
-        estado = "BORRADOR";
+        fechaCreacion = new Date();
+        if (estado == null) estado = EstadoSolicitud.BORRADOR;
+    }
+    
+    // ===== ENUM =====
+    
+    public enum EstadoSolicitud {
+        BORRADOR, ENVIADA, EN_EVALUACION, APROBADA, RECHAZADA, RETIRADA
     }
 }

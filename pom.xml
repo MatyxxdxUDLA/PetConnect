@@ -23,6 +23,13 @@
 			<version>${openxava.version}</version>
 		</dependency>
 		
+		<dependency>
+		    <groupId>org.projectlombok</groupId>
+		    <artifactId>lombok</artifactId>
+		    <version>1.18.30</version>
+		    <scope>provided</scope>
+		</dependency>	
+		
 		<!-- 
 		Para acceder a tu base de datos descomenta la entrada correspondiente 
 		de las dependencias de abajo. Si no encuentras la tuya, busca en
@@ -96,87 +103,86 @@
 		
 	</dependencies>
 
-	<build>
-		<finalName>petconnect</finalName>
-		<plugins>
-		
- 			<!-- Descomentar para Java 25. Asegurate de especificar la misma versión de Lombok que estás usando. 
+		<build>
+	    <finalName>petconnect</finalName>
+	    <plugins>
+	        <!-- Plugin de compilación con encoding explícito -->
 	        <plugin>
 	            <groupId>org.apache.maven.plugins</groupId>
 	            <artifactId>maven-compiler-plugin</artifactId>
-	            <version>3.12.0</version>
+	            <version>3.11.0</version>
 	            <configuration>
 	                <source>${maven.compiler.source}</source>
 	                <target>${maven.compiler.target}</target>
 	                <encoding>${project.build.sourceEncoding}</encoding>
-	                <annotationProcessorPaths>
-	                    <path>
-	                        <groupId>org.projectlombok</groupId>
-	                        <artifactId>lombok</artifactId>
-	                        <version>1.18.40</version>
-	                    </path>
-	                </annotationProcessorPaths>
+	                <compilerArgs>
+	                    <arg>-parameters</arg>
+	                </compilerArgs>
 	            </configuration>
 	        </plugin>
-        	-->
-        			
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-dependency-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>unpack</id>
-						<phase>package</phase>
-						<goals>
-							<goal>unpack</goal>
-						</goals>
-						<configuration>
-							<artifactItems>
-								<artifactItem>
-									<groupId>org.openxava</groupId>
-									<artifactId>openxava</artifactId>
-									<version>${openxava.version}</version>
-									<outputDirectory>src/main/resources</outputDirectory>
-									<includes>xava/dtds/*</includes>
-								</artifactItem>
-							</artifactItems>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-
-			<plugin>
-				<artifactId>maven-war-plugin</artifactId>
-				<version>3.3.2</version>
-				<configuration>
-					<packagingExcludes>WEB-INF/lib/ecj-3*.jar,
-						WEB-INF/lib/fontbox-*.jar,
-						WEB-INF/lib/htmlunit-*.jar,
-						WEB-INF/lib/httpclient-*.jar,
-						WEB-INF/lib/httpcore-*.jar,
-						WEB-INF/lib/httpmime-*.jar,
-						WEB-INF/lib/jetty-*.jar,
-						WEB-INF/lib/junit-*.jar,
-						WEB-INF/lib/neko-htmlunit-*.jar,
-						WEB-INF/lib/pdfbox-*.jar,
-						WEB-INF/lib/serializer-*.jar,
-						WEB-INF/lib/tomcat-*.jar,
-						WEB-INF/lib/websocket-*.jar,
-						WEB-INF/lib/xalan-*.jar,
-						WEB-INF/lib/xercesImpl-*.jar,
-						WEB-INF/lib/xml-apis-*.jar</packagingExcludes>
-				</configuration>
-			</plugin>
-			
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-surefire-plugin</artifactId>
-				<version>3.2.5</version>
-				<configuration>
-					<skipTests>true</skipTests>
-				</configuration>
-			</plugin>
-		</plugins>
+	        
+	        <!-- Los demás plugins se mantienen igual -->
+	        <plugin>
+	            <groupId>org.apache.maven.plugins</groupId>
+	            <artifactId>maven-dependency-plugin</artifactId>
+	            <version>3.6.0</version>
+	            <executions>
+	                <execution>
+	                    <id>unpack</id>
+	                    <phase>package</phase>
+	                    <goals>
+	                        <goal>unpack</goal>
+	                    </goals>
+	                    <configuration>
+	                        <artifactItems>
+	                            <artifactItem>
+	                                <groupId>org.openxava</groupId>
+	                                <artifactId>openxava</artifactId>
+	                                <version>${openxava.version}</version>
+	                                <outputDirectory>src/main/resources</outputDirectory>
+	                                <includes>xava/dtds/*</includes>
+	                            </artifactItem>
+	                        </artifactItems>
+	                    </configuration>
+	                </execution>
+	            </executions>
+	        </plugin>
+	
+	        <plugin>
+	            <artifactId>maven-war-plugin</artifactId>
+	            <version>3.4.0</version>
+	            <configuration>
+	                <failOnMissingWebXml>false</failOnMissingWebXml>
+	                <packagingExcludes>
+	                    WEB-INF/lib/ecj-3*.jar,
+	                    WEB-INF/lib/fontbox-*.jar,
+	                    WEB-INF/lib/htmlunit-*.jar,
+	                    WEB-INF/lib/httpclient-*.jar,
+	                    WEB-INF/lib/httpcore-*.jar,
+	                    WEB-INF/lib/httpmime-*.jar,
+	                    WEB-INF/lib/jetty-*.jar,
+	                    WEB-INF/lib/junit-*.jar,
+	                    WEB-INF/lib/neko-htmlunit-*.jar,
+	                    WEB-INF/lib/pdfbox-*.jar,
+	                    WEB-INF/lib/serializer-*.jar,
+	                    WEB-INF/lib/tomcat-*.jar,
+	                    WEB-INF/lib/websocket-*.jar,
+	                    WEB-INF/lib/xalan-*.jar,
+	                    WEB-INF/lib/xercesImpl-*.jar,
+	                    WEB-INF/lib/xml-apis-*.jar
+	                </packagingExcludes>
+	            </configuration>
+	        </plugin>
+	        
+	        <plugin>
+	            <groupId>org.apache.maven.plugins</groupId>
+	            <artifactId>maven-surefire-plugin</artifactId>
+	            <version>3.2.5</version>
+	            <configuration>
+	                <skipTests>true</skipTests>
+	            </configuration>
+	        </plugin>
+	    </plugins>
 	</build>
 
 </project>
