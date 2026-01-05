@@ -102,7 +102,7 @@ public class SolicitudAdopcion {
     
     public void enviar() {
         // Validar antes de cambiar estado
-        ValidadorAdopcion.validarYlanzarExcepcion(this.adoptante, this.mascota);
+    	ValidadorAdopcion.validarYlanzarExcepcion(this.adoptante, this.mascota);
         
         if (EstadoSolicitud.BORRADOR.equals(this.estado)) {
             this.estado = EstadoSolicitud.ENVIADA;
@@ -174,6 +174,7 @@ public class SolicitudAdopcion {
                EstadoSolicitud.RECHAZADA.equals(this.estado) || 
                EstadoSolicitud.RETIRADA.equals(this.estado);
     }
+
     
     @Transient
     @Stereotype("INTEGER")
@@ -193,10 +194,33 @@ public class SolicitudAdopcion {
         return diferencia / (1000 * 60 * 60 * 24);
     }
     
+    // ========== LISTENERS DE VALIDACIÓN (CRITALES) ==========
+    
+    /**
+     * Se ejecuta ANTES de crear una nueva solicitud
+     * Inicializa fechas y estado por defecto
+     */
     @PrePersist
     protected void onCreate() {
         fechaCreacion = new Date();
         if (estado == null) estado = EstadoSolicitud.BORRADOR;
+    }
+    
+    /**
+     * Se ejecuta ANTES de guardar (CREATE o UPDATE)
+     * Valida que el adoptante sea VALIDADO y la mascota sea DISPONIBLE
+     * 
+     * ESTA ES LA VALIDACIÓN PRINCIPAL
+     * 
+     * Si falla, lanza excepción que OpenXava captura y muestra al usuario
+     */
+    @PreUpdate
+    protected void validarAntesDePersistir() {
+        // Solo validar si el estado es ENVIADA (no en BORRADOR)
+        if (EstadoSolicitud.ENVIADA.equals(this.estado)) {
+            // Validar usando ValidadorAdopcion
+            ValidadorAdopcion.validarYlanzarExcepcion(this.adoptante, this.mascota);
+        }
     }
     
     // ===== ENUM =====

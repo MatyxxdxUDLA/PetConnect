@@ -18,7 +18,37 @@
 		<modelo nombre="Profesor"/>
 		<controlador nombre="Print"/>
 	</modulo>		
-	-->	  
+	-->
+	
+	<modulo nombre="SolicitudAdopcion">
+		<modelo nombre="SolicitudAdopcion"/>
+		<controlador nombre="Typical"/>
+	</modulo>
+	
+	<modulo nombre="Adoptante">
+		<modelo nombre="Adoptante"/>
+		<controlador nombre="Typical"/>
+	</modulo>
+	
+	<modulo nombre="Mascota">
+		<modelo nombre="Mascota"/>
+		<controlador nombre="Typical"/>
+	</modulo>
+	
+	<modulo nombre="Usuario">
+		<modelo nombre="Usuario"/>
+		<controlador nombre="Typical"/>
+	</modulo>
+	
+	<modulo nombre="SeguimientoPostAdopcion">
+		<modelo nombre="SeguimientoPostAdopcion"/>
+		<controlador nombre="Typical"/>
+	</modulo>
+	
+	<modulo nombre="HistorialSolicitud">
+		<modelo nombre="HistorialSolicitud"/>
+		<controlador nombre="Print"/>
+	</modulo>
 		
 </aplicacion>
 

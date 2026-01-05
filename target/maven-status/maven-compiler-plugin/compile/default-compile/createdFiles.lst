@@ -1,5 +1,6 @@
 com\petconnect\petconnect\modelo\Mascota.class
 com\petconnect\petconnect\modelo\HistorialSolicitud.class
+com\petconnect\petconnect\util\ValidadorAdopcion$1.class
 com\petconnect\petconnect\modelo\Adoptante$CiudadEcuador.class
 com\petconnect\petconnect\modelo\SolicitudAdopcion.class
 com\petconnect\petconnect\modelo\SolicitudAdopcion$EstadoSolicitud.class
